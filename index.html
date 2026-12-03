@@ -106,7 +106,9 @@
         }
         const result = await confirmationResult.confirm(code);
         status.textContent = "Login successful! Welcome!";
-      } catch (error) {
+      } catch (error) {if (window.AppInventor) {
+  window.AppInventor.setWebViewString("LOGIN_SUCCESS");
+      }
         status.textContent = "Error: " + error.message;
       }
     };
