@@ -121,8 +121,9 @@ document.getElementById("verify").onclick = async () => {
       window.AppInventor &&
       typeof window.AppInventor.setWebViewString === "function"
     ) {
-      window.AppInventor.setWebViewString("LOGIN_SUCCESS");
-      status.textContent = "Login successful! APP BRIDGE FOUND";
+     window.AppInventor.setWebViewString(
+  "LOGIN_SUCCESS|" + document.getElementById("phone").value.trim()
+); status.textContent = "Login successful! APP BRIDGE FOUND";
     } else {
       status.textContent = "Login successful! APP BRIDGE MISSING";
     }
