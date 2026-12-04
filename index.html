@@ -47,39 +47,64 @@
     <p id="status"></p>
   </div>
 
-  <script type="module">
-    import { initializeApp }
-      from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
-    import {
-      getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBBJmmndDOWvde_Rby8eRLelTpWwNd_3Gg",
-      authDomain: "fishgame-5a33f.firebaseapp.com",
-      projectId: "fishgame-5a33f",
-      storageBucket: "fishgame-5a33f.firebasestorage.app",
-      messagingSenderId: "410936888304",
-      appId: "1:410936888304:web:6a20715bc2f954a519eb35",
-      measurementId: "G-SM257L6JP4"
-    };
+const firebaseConfig = {
+  apiKey: "AIzaSyBBJmmndDOWvde_Rby8eRLelTpWwNd_3Gg",
+  authDomain: "fishgame-5a33f.firebaseapp.com",
+  projectId: "fishgame-5a33f",
+  storageBucket: "fishgame-5a33f.firebasestorage.app",
+  messagingSenderId: "410936888304",
+  appId: "1:410936888304:web:6a20715bc2f954a519eb35",
+  measurementId: "G-SM257L6JP4"
+};
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    let confirmationResult;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let confirmationResult;
 
-    const status = document.getElementById("status");
+const status = document.getElementById("status");
 
-    window.recaptchaVerifier = new RecaptchaVerifier(
-      auth, "recaptcha-container", {
-        size: "normal"
-      }
+window.recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  "recaptcha-container",
+  { size: "normal" }
+);
+
+// SEND OTP
+document.getElementById("send").onclick = async () => {
+  try {
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!phone.startsWith("+")) {
+      status.textContent = "Enter number with country code";
+      return;
+    }
+
+    status.textContent = "Please wait...";
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      window.recaptchaVerifier
     );
 
-    document.getElementById("verify").onclick = async () => {
+    status.textContent = "OTP sent successfully!";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+};
+
+// VERIFY OTP
+document.getElementById("verify").onclick = async () => {
   try {
     const code = document.getElementById("otp").value.trim();
 
@@ -88,9 +113,9 @@
       return;
     }
 
-    const result = await confirmationResult.confirm(code);
+    await confirmationResult.confirm(code);
 
-    status.textContent = "Login successful! Welcome!";
+    status.textContent = "Login successful!";
 
     if (
       window.AppInventor &&
@@ -106,24 +131,4 @@
     status.textContent = "Error: " + error.message;
   }
 };
-
-    document.getElementById("verify").onclick = async () => {
-      try {
-        const code = document.getElementById("otp").value.trim();
-        if (!confirmationResult) {
-          status.textContent = "First press SEND OTP";
-          return;
-        }
-        const result = await confirmationResult.confirm(code);
-        status.textContent = "Login successful! Welcome!";
-     status.textContent = "Login successful! " +if (window.AppInventor) {
-  window.AppInventor.setWebViewString("LOGIN_SUCCESS");
-     }
-  (window.AppInventor ? "APP BRIDGE FOUND" : "APP BRIDGE MISSING"); } catch (error) {
-      }
-        status.textContent = "Error: " + error.message;
-      }
-    };
-  </script>
-</body>
-</html>
+</script>
