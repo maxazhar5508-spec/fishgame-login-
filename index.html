@@ -79,23 +79,33 @@
       }
     );
 
-    document.getElementById("send").onclick = async () => {
-      try {
-        const phone = document.getElementById("phone").value.trim();
-        if (!phone.startsWith("+")) {
-          status.textContent = "Enter number with country code (+60...)";
-          return;
-        }
+    document.getElementById("verify").onclick = async () => {
+  try {
+    const code = document.getElementById("otp").value.trim();
 
-        status.textContent = "Please wait...";
-        confirmationResult = await signInWithPhoneNumber(
-          auth, phone, window.recaptchaVerifier
-        );
-        status.textContent = "OTP sent successfully!";
-      } catch (error) {
-        status.textContent = "Error: " + error.message;
-      }
-    };
+    if (!confirmationResult) {
+      status.textContent = "First press SEND OTP";
+      return;
+    }
+
+    const result = await confirmationResult.confirm(code);
+
+    status.textContent = "Login successful! Welcome!";
+
+    if (
+      window.AppInventor &&
+      typeof window.AppInventor.setWebViewString === "function"
+    ) {
+      window.AppInventor.setWebViewString("LOGIN_SUCCESS");
+      status.textContent = "Login successful! APP BRIDGE FOUND";
+    } else {
+      status.textContent = "Login successful! APP BRIDGE MISSING";
+    }
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+};
 
     document.getElementById("verify").onclick = async () => {
       try {
